@@ -2,12 +2,16 @@
 import handleAsyncErrors from "@/utils/handle-async-errors";
 import {
   QueryCache,
+  MutationCache,
   QueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
+    onError: (error) => handleAsyncErrors(error),
+  }),
+  mutationCache: new MutationCache({
     onError: (error) => handleAsyncErrors(error),
   }),
   defaultOptions: {
