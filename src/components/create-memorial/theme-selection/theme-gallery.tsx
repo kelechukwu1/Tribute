@@ -1,3 +1,5 @@
+"use client";
+
 import { Theme } from "./theme-data";
 import { ThemeCard } from "./theme-card";
 import { ThemeEmptyState } from "./theme-empty-state";
@@ -8,7 +10,6 @@ interface ThemeGalleryProps {
   themes: Theme[];
   selectedThemeId: string | null;
   onSelectTheme: (theme: Theme) => void;
-  onHoverTheme: (theme: Theme | null) => void;
 }
 
 const containerVariants = {
@@ -26,7 +27,7 @@ const itemVariants = {
   show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } },
 };
 
-export function ThemeGallery({ themes, selectedThemeId, onSelectTheme, onHoverTheme }: ThemeGalleryProps) {
+export function ThemeGallery({ themes, selectedThemeId, onSelectTheme }: ThemeGalleryProps) {
   const { searchTerm } = useThemeSelectionStore();
 
   if (themes.length === 0) {
@@ -55,7 +56,6 @@ export function ThemeGallery({ themes, selectedThemeId, onSelectTheme, onHoverTh
               theme={theme}
               isSelected={selectedThemeId === theme.id}
               onSelect={onSelectTheme}
-              onHover={onHoverTheme}
             />
           </motion.div>
         ))}

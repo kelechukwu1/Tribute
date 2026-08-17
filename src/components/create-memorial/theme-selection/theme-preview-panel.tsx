@@ -1,115 +1,193 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import { Theme } from "./theme-data";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Image as ImageIcon } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
+import { Monitor, Smartphone } from "lucide-react";
+import { useThemeSelectionStore } from "@/stores/create-memorial/theme.store";
+import { ThemeAnimationToggle } from "./theme-animation-toggle";
+import { PreviewNavbar } from "./preview/preview-navbar";
+import { PreviewHero } from "./preview/preview-hero";
+import { PreviewTabBar } from "./preview/preview-tab-bar";
+import { PreviewBody } from "./preview/preview-body";
 
 interface ThemePreviewPanelProps {
   theme: Theme | null;
   isAnimatedSettingEnabled: boolean;
+  onToggleAnimation: (enabled: boolean) => void;
   memorialName: string;
+  birthYear?: string;
+  deathYear?: string;
 }
 
-export function ThemePreviewPanel({ theme, isAnimatedSettingEnabled, memorialName }: ThemePreviewPanelProps) {
-  if (!theme) {
-    return (
-      <div className="w-full h-[400px] rounded-3xl border-2 border-dashed border-border/60 bg-muted/20 flex flex-col items-center justify-center text-muted-foreground transition-all duration-500">
-        <ImageIcon className="w-12 h-12 mb-4 opacity-20" />
-        <p className="font-medium">Select a theme to preview</p>
-      </div>
-    );
-  }
+export function ThemePreviewPanel({
+  theme,
+  isAnimatedSettingEnabled,
+  onToggleAnimation,
+  memorialName,
+}: ThemePreviewPanelProps) {
+  const { previewDevice, setPreviewDevice } = useThemeSelectionStore();
+  const [activeTab, setActiveTab] = useState("ABOUT");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isNarrowViewport, setIsNarrowViewport] = useState(false);
 
-  const showAnimations = theme.isAnimated && isAnimatedSettingEnabled;
+  // Auto-detect viewport: default to mobile preview on narrow screens,
+  // and hide the Desktop/Mobile toggle entirely on mobile viewports
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const checkViewport = () => {
+      const narrow = window.innerWidth < 1024; // matches lg: breakpoint
+      setIsNarrowViewport(narrow);
+      if (narrow) {
+        setPreviewDevice("mobile");
+      }
+    };
+
+    checkViewport();
+    window.addEventListener("resize", checkViewport);
+
+    // Respect reduced-motion preference
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (mediaQuery.matches && isAnimatedSettingEnabled) {
+      onToggleAnimation(false);
+    }
+
+    return () => window.removeEventListener("resize", checkViewport);
+  }, []);
+
+  const showAnimations = !!theme?.isAnimated && isAnimatedSettingEnabled;
+  const isMobile = previewDevice === "mobile";
 
   return (
-    <div className="relative w-full h-[400px] rounded-3xl overflow-hidden shadow-2xl transition-all duration-700 isolate border border-black/5">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={theme.id}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
-          className="absolute inset-0 w-full h-full"
-        >
-          {/* Background Image / Gradient */}
-          <div
-            className="absolute inset-0 bg-cover bg-center transition-transform duration-[20s] ease-linear"
-            style={{ 
-              backgroundImage: `url(${theme.coverImage})`,
-              transform: showAnimations ? "scale(1.1)" : "scale(1)"
-            }}
-          />
-          
-          {/* Gradients */}
-          <div className={cn("absolute inset-0 bg-gradient-to-br opacity-60 mix-blend-multiply", theme.gradient)} />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
+    <div className="relative w-full flex flex-col">
+      {/* Integrated Controls Toolbar */}
+      <div className="flex items-center justify-between mb-3 px-1">
+        <ThemeAnimationToggle
+          enabled={isAnimatedSettingEnabled}
+          onToggle={onToggleAnimation}
+        />
 
-          {/* Simulated Particles if Animated */}
-          {showAnimations && (
-            <div className="absolute inset-0 overflow-hidden pointer-events-none mix-blend-screen opacity-40">
-              {/* CSS particles could be implemented here. For now, simple floating orbs */}
-              <motion.div
-                animate={{ y: [0, -20, 0], x: [0, 10, 0], opacity: [0.3, 0.6, 0.3] }}
-                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute top-1/4 left-1/4 w-32 h-32 rounded-full blur-3xl"
-                style={{ backgroundColor: theme.accentColor }}
-              />
-              <motion.div
-                animate={{ y: [0, 30, 0], x: [0, -15, 0], opacity: [0.2, 0.5, 0.2] }}
-                transition={{ duration: 7, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                className="absolute bottom-1/3 right-1/4 w-40 h-40 rounded-full blur-3xl"
-                style={{ backgroundColor: theme.accentColor }}
-              />
+        {/* Only show Desktop/Mobile toggle on desktop viewports */}
+        {!isNarrowViewport && (
+          <div className="flex items-center gap-0.5 bg-slate-200/80 rounded-full p-0.5 border border-slate-300/60">
+            <button
+              type="button"
+              onClick={() => setPreviewDevice("desktop")}
+              aria-label="Desktop view"
+              className={cn(
+                "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors duration-150",
+                previewDevice === "desktop"
+                  ? "bg-white text-slate-900 shadow-sm font-semibold"
+                  : "text-slate-500 hover:text-slate-800"
+              )}
+            >
+              <Monitor className="w-3.5 h-3.5" />
+              Desktop
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewDevice("mobile")}
+              aria-label="Mobile view"
+              className={cn(
+                "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors duration-150",
+                previewDevice === "mobile"
+                  ? "bg-white text-slate-900 shadow-sm font-semibold"
+                  : "text-slate-500 hover:text-slate-800"
+              )}
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              Mobile
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Preview Frame */}
+      <div
+        className={cn(
+          "relative mx-auto w-full transition-all duration-200 ease-out",
+          isMobile ? "max-w-[300px] sm:max-w-[320px]" : "max-w-full"
+        )}
+      >
+        <div
+          className={cn(
+            "relative overflow-hidden shadow-xl transition-all duration-200 bg-stone-900",
+            isMobile
+              ? "rounded-[36px] aspect-[9/18.5] border-[6px] border-stone-800 pt-7"
+              : "rounded-xl aspect-[16/9.5] border border-slate-300/80 pt-7"
+          )}
+          style={{
+            boxShadow: theme
+              ? `0 16px 48px -12px ${theme.accentColor}20, 0 8px 20px rgba(0,0,0,0.1)`
+              : "0 16px 48px -12px rgba(0,0,0,0.1)",
+          }}
+        >
+          {/* MacBook Window Chrome (Desktop Mode) */}
+          {!isMobile && (
+            <div className="absolute top-0 inset-x-0 h-7 bg-slate-100 border-b border-slate-200/80 z-50 flex items-center justify-between px-3 text-xs">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500/90 border border-rose-600/30" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-500/90 border border-amber-600/30" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/90 border border-emerald-600/30" />
+              </div>
+              <span className="text-[10px] text-slate-400 font-mono tracking-tight">tribute.com</span>
+              <div className="w-10" />
             </div>
           )}
 
-          {/* Content Mockup */}
-          <div className="relative z-10 h-full flex flex-col">
-            {/* Header Mock */}
-            <div className="w-full flex justify-between items-center p-6 opacity-60">
-              <div className="w-24 h-4 bg-white/20 rounded-full backdrop-blur-md" />
-              <div className="flex gap-3">
-                <div className="w-8 h-4 bg-white/20 rounded-full backdrop-blur-md" />
-                <div className="w-8 h-4 bg-white/20 rounded-full backdrop-blur-md" />
-              </div>
+          {/* Mobile Status Bar */}
+          {isMobile && (
+            <div className="absolute top-0 inset-x-0 h-7 bg-black/60 backdrop-blur-md z-50 flex items-center justify-between px-5 text-[9px] font-semibold text-white/90">
+              <span>2:28 PM</span>
+              <div className="w-14 h-3 bg-stone-900 rounded-full border border-stone-800" />
+              <span>5G</span>
             </div>
+          )}
 
-            {/* Main Content Mock */}
-            <div className="flex-1 flex flex-col items-center justify-center px-8 text-center pb-12">
-              <motion.div
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.2, duration: 0.6 }}
-              >
-                <p className="text-white/70 font-medium tracking-widest uppercase text-xs mb-4">
-                  In Loving Memory
-                </p>
-                <h2 className="text-4xl md:text-5xl font-serif text-white font-bold drop-shadow-lg mb-6 leading-tight">
-                  {memorialName}
-                </h2>
-                <div className="w-16 h-0.5 mx-auto bg-white/40 mb-6" />
-                <p className="text-white/80 max-w-md mx-auto text-sm leading-relaxed line-clamp-3">
-                  A beautiful soul who brought joy and light into our lives. This space is dedicated to celebrating the memories we shared.
-                </p>
-              </motion.div>
-            </div>
-            
-            {/* Bottom Nav Mock */}
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-black/30 backdrop-blur-md px-6 py-3 rounded-full border border-white/10">
-              <div className="w-12 h-1 bg-white/80 rounded-full" />
-              <div className="w-12 h-1 bg-white/30 rounded-full" />
-              <div className="w-12 h-1 bg-white/30 rounded-full" />
-            </div>
+          {/* Preview Content */}
+          <div
+            key={(theme?.id ?? "empty") + previewDevice}
+            className={cn(
+              "absolute inset-0 flex flex-col overflow-hidden text-stone-100",
+              !isMobile && "top-7"
+            )}
+            style={{ backgroundColor: theme?.colorPalette.background ?? "#0c0a09" }}
+          >
+            <PreviewNavbar
+              isMobile={isMobile}
+              mobileMenuOpen={mobileMenuOpen}
+              onToggleMobileMenu={() => setMobileMenuOpen(!mobileMenuOpen)}
+            />
+            <PreviewHero
+              theme={theme}
+              isMobile={isMobile}
+              showAnimations={showAnimations}
+              isAnimatedSettingEnabled={isAnimatedSettingEnabled}
+              onToggleAnimation={onToggleAnimation}
+              memorialName={memorialName}
+            />
+            <PreviewTabBar
+              theme={theme}
+              isMobile={isMobile}
+              activeTab={activeTab}
+              onSelectTab={setActiveTab}
+            />
+            <PreviewBody isMobile={isMobile} memorialName={memorialName} />
           </div>
-        </motion.div>
-      </AnimatePresence>
-      
-      {/* Absolute Badges over the panel */}
-      <div className="absolute top-4 left-4 z-20 flex gap-2">
-         <div className="bg-black/50 backdrop-blur-md text-white text-xs px-3 py-1.5 rounded-full border border-white/10 shadow-lg font-medium flex items-center gap-1.5">
-           Live Preview
-         </div>
+        </div>
+
+        {/* Theme Name Indicator */}
+        {theme && (
+          <div className="mt-2.5 flex items-center justify-center gap-2">
+            <div
+              className="w-2 h-2 rounded-full"
+              style={{ backgroundColor: theme.accentColor }}
+            />
+            <span className="text-xs text-slate-500 font-medium">{theme.name}</span>
+          </div>
+        )}
       </div>
     </div>
   );

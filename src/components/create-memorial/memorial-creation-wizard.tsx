@@ -8,16 +8,15 @@ import { WizardStepWrapper } from "./wizard-step-wrapper";
 import { FileEdit } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// ─── Lazy-load each step ──────────────────────────────────────────────────────
-
+// Lazy-load each step
 const StepComponents = {
   "personal-details": dynamic(() =>
     import("./steps/step-1-personal-details").then((m) => ({ default: m.Step1PersonalDetails })),
-    { ssr: false }
+    { ssr: false, loading: () => <p>Loading...</p> }
   ),
   "life-dates": dynamic(() =>
     import("./steps/step-2-life-dates").then((m) => ({ default: m.Step2LifeDates })),
-    { ssr: false }
+    { ssr: false, loading: () => <p>Loading...</p> }
   ),
   "subscription": dynamic(() =>
     import("./steps/step-3-subscription").then((m) => ({ default: m.Step3Subscription })),
@@ -37,7 +36,7 @@ const StepComponents = {
   ),
 } as const;
 
-// ─── Draft Restoration Banner ─────────────────────────────────────────────────
+// Draft Restoration Banner
 
 function DraftRestorationBanner({ onDismiss, onRestore }: { onDismiss: () => void; onRestore: () => void }) {
   return (
@@ -97,8 +96,6 @@ export function MemorialCreationWizard() {
   }, [isDirty, markSaved]);
 
   const isCompletion = currentStep === "completion";
-  const isTheme = currentStep === "theme";
-  const isFullScreenStep = isCompletion || isTheme;
   const StepComponent = StepComponents[currentStep as keyof typeof StepComponents];
 
   // Safeguard against outdated local storage draft states
@@ -110,7 +107,7 @@ export function MemorialCreationWizard() {
 
   if (!StepComponent) return null;
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-background">
       {/* Draft Banner */}
       {showDraftBanner && (
         <DraftRestorationBanner
@@ -119,8 +116,8 @@ export function MemorialCreationWizard() {
         />
       )}
 
-      {/* Header */}
-      {!isFullScreenStep && (
+      {/* Header — Uniform across all wizard steps (including Theme step) */}
+      {!isCompletion && (
         <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-border/40">
           <div className="max-w-4xl mx-auto p-3">
             <div className="flex items-center justify-between mb-2">
@@ -135,8 +132,8 @@ export function MemorialCreationWizard() {
       )}
 
       {/* Content */}
-      <main className={cn("flex flex-col items-center justify-start flex-1", isFullScreenStep ? "" : "p-4")}>
-        <div className={cn("w-full", isTheme ? "max-w-none h-[100dvh]" : isCompletion ? "max-w-lg p-4" : "max-w-3xl")}>
+      <main className={cn("flex flex-col items-center justify-start flex-1 p-4")}>
+        <div className={cn("w-full", isCompletion ? "max-w-lg p-4" : "max-w-4xl sm:max-w-5xl lg:max-w-6xl")}>
           <WizardStepWrapper stepKey={currentStep} direction={direction}>
             <StepComponent />
           </WizardStepWrapper>

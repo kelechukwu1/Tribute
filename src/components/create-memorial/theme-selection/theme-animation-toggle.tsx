@@ -1,5 +1,7 @@
-import { Sparkles } from "lucide-react";
+"use client";
+
 import { cn } from "@/lib/utils";
+import { Sparkles } from "lucide-react";
 
 interface ThemeAnimationToggleProps {
   enabled: boolean;
@@ -9,37 +11,29 @@ interface ThemeAnimationToggleProps {
 
 export function ThemeAnimationToggle({ enabled, onToggle, disabled = false }: ThemeAnimationToggleProps) {
   return (
-    <div className="bg-muted/30 rounded-2xl p-4 sm:p-5 border border-border/40 flex items-center justify-between">
-      <div className="flex items-start gap-4">
-        <div className="bg-background p-2.5 rounded-xl shadow-sm border border-border/50 hidden sm:block">
-          <Sparkles className="w-5 h-5 text-amber-500" />
-        </div>
-        <div>
-          <h3 className="text-foreground font-medium text-base">
-            Theme Animations
-          </h3>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Enable subtle motion and particles
-          </p>
-        </div>
-      </div>
-
+    <div className="flex items-center gap-2" title="Controls animated effects like image parallax and fade transitions on the memorial page.">
+      <Sparkles className={cn("w-3.5 h-3.5 transition-colors", enabled ? "text-primary" : "text-slate-400")} />
+      <span className="text-xs text-slate-700 font-medium select-none">
+        {enabled ? "Motion: On" : "Motion: Off"}
+      </span>
       <button
         type="button"
+        role="switch"
+        aria-checked={enabled}
+        aria-label="Toggle theme motion"
         disabled={disabled}
         onClick={() => onToggle(!enabled)}
         className={cn(
-          "relative w-12 h-7 rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 shrink-0",
-          enabled ? "bg-green-500" : "bg-muted-foreground/30",
-          disabled && "opacity-50 cursor-not-allowed"
+          "relative w-8 h-4 rounded-full transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40",
+          enabled ? "bg-primary" : "bg-slate-300",
+          disabled && "opacity-40 cursor-not-allowed"
         )}
       >
         <span
           className={cn(
-            "absolute top-[2px] left-[2px] w-6 h-6 bg-white rounded-full shadow-sm transition-transform duration-300",
-            enabled && "translate-x-5"
+            "absolute top-[2px] left-[2px] w-3 h-3 rounded-full shadow-sm transition-all duration-300 bg-white",
+            enabled ? "translate-x-4" : "translate-x-0"
           )}
-          style={{ transitionTimingFunction: "cubic-bezier(0.175, 0.885, 0.32, 1.275)" }}
         />
       </button>
     </div>
