@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AuthBrandPanel } from "@/components/auth/components/auth-brand-panel";
 import { ResetPasswordForm } from "@/components/auth/components/reset-password-form";
 import Link from "next/link";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Reset Password | Tribute",
@@ -30,7 +31,9 @@ export default function ResetPasswordPage() {
             </p>
           </div>
 
-          <ResetPasswordForm />
+          <Suspense fallback={<div className="h-64" />}>
+            <ResetPasswordForm />
+          </Suspense>
         </div>
       </div>
     </div>

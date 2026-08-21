@@ -141,7 +141,7 @@ export function Step1PersonalDetails() {
           {/* Relationship */}
           <div className="space-y-1.5">
             <Label>Your relationship to them <span className="text-destructive">*</span></Label>
-            <Select onValueChange={(val: string) => setValue("relationship", val, { shouldValidate: true })} defaultValue={relationship}>
+            <Select onValueChange={(val: string | null) => val && setValue("relationship", val, { shouldValidate: true })} defaultValue={relationship}>
               <SelectTrigger className={cn(errors.relationship && "border-destructive")}>
                 <SelectValue placeholder="Select relationship" />
               </SelectTrigger>
@@ -157,7 +157,7 @@ export function Step1PersonalDetails() {
           {/* Designation */}
           <div className="space-y-1.5">
             <Label>Special designation <span className="text-muted-foreground text-xs">(optional)</span></Label>
-            <Select onValueChange={(val: string) => setValue("designation", val)} defaultValue={designation}>
+            <Select onValueChange={(val: string | null) => val && setValue("designation", val)} defaultValue={designation}>
               <SelectTrigger>
                 <SelectValue placeholder="Select designation (if any)" />
               </SelectTrigger>

@@ -6,6 +6,7 @@ import { Globe, Lock } from "lucide-react";
 import { useWizardStore } from "@/stores/create-memorial/wizard.store";
 import { PrivacyOption } from "@/interfaces/create-memorial/wizard.interface";
 import { StepCard, StepHeader, StepNav } from "../wizard-step-wrapper";
+import { useRouter } from "next/navigation";
 
 const OPTIONS: {
   id: PrivacyOption;
@@ -30,14 +31,19 @@ const OPTIONS: {
 ];
 
 export function Step4Privacy() {
-  const { formData, updateFormData, nextStep, prevStep } = useWizardStore();
+  const { formData, updateFormData, prevStep, clearDraft } = useWizardStore();
+  const router = useRouter();
   const [selected, setSelected] = useState<PrivacyOption>(
     formData.privacy?.privacy ?? "public"
   );
 
   const onNext = () => {
     updateFormData("privacy", { privacy: selected });
-    nextStep();
+    // Clear wizard draft — the user is now on the real dashboard, not in the wizard
+    clearDraft();
+    // Redirect to the memorial dashboard where the user will pick a theme
+    const subdomain = formData.personalDetails?.subdomain || "justine-obiefuna";
+    router.push(`/${subdomain}/about`);
   };
 
   return (

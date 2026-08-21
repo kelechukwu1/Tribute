@@ -24,7 +24,6 @@ export interface LifeDatesData {
 
 
 
-
 export type SubscriptionPlan = "basic" | "premium" | "lifetime";
 
 export interface SubscriptionData {
@@ -72,9 +71,7 @@ export type WizardStep =
 
 
   | "subscription"
-  | "privacy"
-  | "theme"
-  | "completion";
+  | "privacy";
 
 export const WIZARD_STEPS: WizardStep[] = [
   "personal-details",
@@ -83,8 +80,6 @@ export const WIZARD_STEPS: WizardStep[] = [
 
   "subscription",
   "privacy",
-  "theme",
-  "completion",
 ];
 
 export const WIZARD_STEP_LABELS: Record<WizardStep, string> = {
@@ -94,6 +89,4 @@ export const WIZARD_STEP_LABELS: Record<WizardStep, string> = {
 
   "subscription": "Choose Plan",
   "privacy": "Privacy",
-  "theme": "Theme",
-  "completion": "Complete",
 };

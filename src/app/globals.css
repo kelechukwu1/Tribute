@@ -67,3 +67,49 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Memorial Menu Styles */
+.memorial-menu {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 40;
+}
+
+.memorial-menu__inner {
+  width: 100%;
+}
+
+.memorial-menu__list {
+  display: flex;
+  align-items: center;
+}
+
+.memorial-menu__item {
+  position: relative;
+}
+
+.memorial-menu__item_active {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.memorial-menu__link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.2s;
+  border-bottom: 2px solid transparent;
+}
+
+.memorial-menu__link:hover {
+  color: white;
+}
+
+.memorial-menu__item_active .memorial-menu__link {
+  color: white;
+  border-bottom-color: white;
+}
